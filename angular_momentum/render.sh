@@ -7,4 +7,4 @@ mkdir -p build/logs
 printf '%s\n' $scenes | xargs -P 4 -I{} bash -c '
  f=scenes_a.py; [[ {} > S04 ]] && f=scenes_b.py
  s=$(date +%s); OMP_NUM_THREADS=1 manim '"$opt"' --disable_caching --progress_bar none --media_dir build/media_'$q'/{} -o {}.mp4 $f {} > build/logs/{}.log 2>&1 && r=ok || r=FAIL
- echo "{} $r $(( $(date +%s)-s ))s"; grep -h OVERRUN build/logs/{}.log'
+ echo "{} $r $(( $(date +%s)-s ))s"; grep -h OVERRUN build/logs/{}.log; [ "$r" = ok ]'
