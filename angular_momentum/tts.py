@@ -6,10 +6,14 @@ import json, os, sys, wave
 from pathlib import Path
 from voicevox_core.blocking import Onnxruntime, OpenJtalk, Synthesizer, UserDict, VoiceModelFile
 from voicevox_core import UserDictWord
+
+# 別の動画の台本を読む場合は SCRIPT_DIR でそのディレクトリを指定する
+ROOT = Path(os.environ.get("SCRIPT_DIR", Path(__file__).parent)).resolve()
+sys.path.insert(0, str(ROOT))
 from script import SCRIPT
 
 STYLE_ID = 11  # 玄野武宏 (ノーマル)
-OUT = Path(__file__).parent / "build" / "audio"
+OUT = ROOT / "build" / "audio"
 OUT.mkdir(parents=True, exist_ok=True)
 
 ort = Onnxruntime.load_once(filename=os.environ["VV_ORT"])
@@ -19,7 +23,7 @@ WORDS = [
     ("ポアソン括弧", "ポアソンカッコ", 6), ("正準交換関係", "セイジュンコウカンカンケイ", 9),
     ("軌道角運動量", "キドウカクウンドウリョウ", 9), ("軌道角運動量演算子", "キドウカクウンドウリョウエンザンシ", 14),
     ("昇降演算子", "ショウコウエンザンシ", 7), ("固有値方程式", "コユウチホウテイシキ", 8),
-    ("プサイ", "プサイ", 1), ("ラムダ", "ラムダ", 1), ("サインシータ", "サインシータ", 4),
+    ("プサイ", "プサイ", 1), ("ラムダ", "ラムダ", 1), ("ド・ブロイ", "ドブロイ", 2), ("サインシータ", "サインシータ", 4),
 ]
 jt = OpenJtalk(os.environ["VV_DICT"])
 ud = UserDict()
