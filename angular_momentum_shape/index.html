@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>波動関数の形の理由</title>
+<meta name="claude:search" content="水素原子の波動関数がなぜあの形になるのかを、数式・グラフ・回せる3DCGの三つを連動させて説明する日本語の教材。n, l, m を変え、R・Θ・Φ の各因子を入れ切りし、グラフ上をなぞると対応する球面・円錐・半平面が3Dに現れる。量子数を整数からずらすと波が破綻する様子も試せる。atomic orbital viewer, hydrogen wavefunction explorer.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@400;700;900&display=swap">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#191919);--ink:light-dark(#191919,#efefef);--sub:light-dark(#5c5c5c,#ababab);--rule:light-dark(#dcdcdc,#3a3a3a);--field:light-dark(#f3f1ee,#232323);
+--R:light-dark(#257de0,#338ced);--T:light-dark(#f47230,#e76624);--F:light-dark(#00b894,#00a888);--bad:light-dark(#b3261e,#ff8a80);--wall:light-dark(#19191914,#ffffff17)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}html{scroll-padding-top:16px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.8 "Zen Kaku Gothic New","Hiragino Sans","Noto Sans JP","Noto Sans CJK JP",sans-serif;overflow-x:clip}
+.page{display:grid;grid-template-columns:minmax(0,47fr) minmax(0,53fr)}
+.stage{position:sticky;top:0;height:100vh;height:100dvh;background:#0b0b10;color:#efefef;display:flex;flex-direction:column;z-index:2}
+.view{position:relative;flex:1;min-height:0}
+canvas#gl{position:absolute;inset:0;width:100%;height:100%;touch-action:pan-y;cursor:grab;display:block}
+.view span{position:absolute;font-size:13px;color:#c9c9d2;pointer-events:none}
+#now{left:16px;top:12px;font-size:15px;color:#fff}#scale{right:16px;top:12px}#zl{color:#fff}
+#wheel{position:absolute;right:16px;bottom:8px;width:64px;height:64px;border-radius:50%;pointer-events:none}
+#wheel::after{content:"位相";position:absolute;inset:13px;border-radius:50%;background:#0b0b10;display:grid;place-items:center;font-size:13px;line-height:1}
+.ctl{display:grid;gap:8px;padding:10px 16px 14px}
+.row{display:flex;gap:8px;flex-wrap:wrap}
+button{font:inherit;font-weight:700;min-height:44px;border-radius:8px;border:1px solid #55555f;background:#1c1c24;color:#efefef;cursor:pointer;padding:0 12px}
+button:disabled{opacity:.35;cursor:default}button:focus-visible,input:focus-visible,svg:focus-visible,summary:focus-visible,a:focus-visible{outline:3px solid var(--R);outline-offset:2px}
+.step{flex:1;display:grid;grid-template-columns:44px 1fr 44px;align-items:center;text-align:center;white-space:nowrap;border:1px solid #55555f;border-radius:8px;overflow:hidden}
+.step button{border:0;border-radius:0;padding:0;font-size:20px}
+.fac button{flex:1;border-bottom:4px solid var(--c);white-space:nowrap;font-size:14px;padding:0 4px}.fac button[aria-pressed=false]{color:#a3a3ad;border-color:#3a3a42;background:none}
+main section{padding:clamp(28px,4vw,56px) clamp(16px,4vw,56px);border-bottom:1px solid var(--rule)}
+section>*{max-width:680px}
+h1{font-weight:900;font-size:clamp(32px,4.4vw,50px);line-height:1.15;margin:0 0 16px}
+h2{font-weight:900;font-size:clamp(24px,2.6vw,32px);line-height:1.3;margin:0 0 12px}h3{font-size:18px;margin:28px 0 6px}
+p{margin:0 0 14px}.eq{overflow-x:auto;overflow-y:hidden;padding:10px 0;margin:0 0 8px;font-size:17px}
+sup,sub{line-height:0}output{white-space:nowrap}.nb{white-space:nowrap}.sub{color:var(--sub);font-size:14px;line-height:1.65}
+.key{display:inline-block;border-bottom:4px solid var(--c);line-height:1.5;font-weight:700}
+.budget{margin:20px 0 8px}.budget .bar{display:flex;gap:4px;height:46px}.budget i{flex:1;border-radius:6px;font-style:normal;font-weight:700;display:grid;place-items:center;background:var(--c);color:#111;font-size:14px;line-height:1.1;text-align:center}
+.why{list-style:none;margin:0 0 16px;padding:0}.why li{border-top:1px solid var(--rule);padding:10px 0}.why b{display:block}
+svg{display:block;width:100%;overflow:visible;touch-action:pan-y;cursor:crosshair}svg text{fill:var(--sub);font-size:13px;font-family:inherit}
+.strip{display:block;height:22px;border-radius:4px;background:#0b0b10}.cap{margin:4px 0 0}
+.fig{margin:18px 0 6px}.fig h4{font-size:15px;margin:0 0 4px}
+.try{background:var(--field);border-radius:10px;padding:14px 16px;margin:14px 0 16px}
+.try label{font-weight:700;display:flex;justify-content:space-between;gap:12px}
+input[type=range]{width:100%;height:44px;accent-color:var(--c);margin:0}
+.verdict{margin:0;font-weight:700;line-height:1.6;min-height:3.2em}.verdict.ng{color:var(--bad)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:20px}.two p{margin:4px 0 0}
+main .row button{background:var(--field);color:var(--ink);border-color:var(--rule)}main .row button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+table{border-collapse:collapse;width:100%;font-size:15px;line-height:1.55}td,th{border-top:1px solid var(--rule);padding:10px 12px 10px 0;text-align:left;vertical-align:top}
+details{border-top:1px solid var(--rule);padding:4px 0}summary{cursor:pointer;font-weight:700;padding:10px 0;min-height:44px}
+@media(max-width:899px){.page{display:block}.stage{height:auto}.view{flex:none;height:min(38vh,340px)}html{scroll-padding-top:calc(min(38vh,340px) + 140px)}
+section>*{max-width:none}.ctl{padding:6px 12px 10px;gap:6px}}
+@media(max-width:600px){.stack thead{display:none}.stack tr{display:block;padding:10px 0;border-top:1px solid var(--rule)}.stack td{display:block;border:0;padding:2px 0}.view{height:30vh}.step{grid-template-columns:36px 1fr 36px;font-size:14px}.row{gap:6px}.fac button{font-size:13px}#wheel{width:52px;height:52px}#wheel::after{inset:9px}}
+</style></head><body>
+<div class="page">
+<div class="stage">
+ <div class="view"><canvas id="gl" aria-label="選んだ状態の3D表示。ドラッグで回転"></canvas><span id="now"></span><span id="scale"></span><span id="zl">z</span><div id="wheel" aria-hidden="true"></div></div>
+ <div class="ctl">
+  <div class="row" id="steps"></div>
+  <div class="row fac">
+   <button id="bR" style="--c:var(--R)">半径 R</button><button id="bT" style="--c:var(--T)">緯度 Θ</button><button id="bF" style="--c:var(--F)">一周 Φ</button><button id="bC" style="--c:#c9c9d2">断面</button>
+  </div>
+ </div>
+</div>
+<main>
+<section id="top">
+ <h1>波動関数は、なぜあの形になるのか</h1>
+ <p>あの立体は、3つの1次元の波を掛け算したものです。それぞれの波の形は、<b>場所ごとの曲がり方の規則</b>と、<b>端で破綻しないという条件</b>の二つで決まります。</p>
+ <div class="eq k">\psi_{n\ell m}(r,\theta,\varphi)=N\;\underbrace{R_{n\ell}(r)}_{\text{中心からの距離}}\;\underbrace{\Theta_{\ell m}(\theta)}_{\text{極から赤道へ}}\;\underbrace{e^{im\varphi}}_{\text{軸のまわり}}</div>
+ <p>今選んでいる状態を具体的に書くと、次のとおりです。</p>
+ <div class="eq" id="full"></div>
+ <div class="budget"><b id="bt"></b><div class="bar" id="bar"></div>
+ <p class="sub cap">うねりの総数は n で決まり、ℓ と m はその配り方を決めます。球の節・円錐の節では濃さが 0 になります。色の一巡では濃さは変わりません。</p></div>
+ <p class="sub">3Dはドラッグで回せます。中が見えるように四半分を切り開いてあり、「断面」で閉じられます。明るさは確率密度 |ψ|²（薄い部分を強調）、色は位相です。赤が正、水色が負、その間は複素数の途中の向きを表します。</p>
+</section>
+<section id="rule">
+ <h2>共通の規則：余ったエネルギーの分だけ、波は曲がる</h2>
+ <p>1次元のシュレーディンガー方程式を、曲がり方（2階微分）について解くと、こうなります。</p>
+ <div class="eq k">\frac{f''}{f}=\frac{2M}{\hbar^2}\,\bigl(V-E\bigr)</div>
+ <div class="two"><div><svg viewBox="0 0 280 120" style="height:auto" aria-hidden="true"><path d="M0 60H280" stroke="var(--rule)"/><path id="osc" fill="none" stroke="var(--ink)" stroke-width="2.5"/></svg><p><b>E ＞ V：軸のほうへ曲がる</b><br>行きすぎては戻るので、振動します。余りが大きいほど細かく波打ちます。</p></div>
+ <div><svg viewBox="0 0 280 120" style="height:auto" aria-hidden="true"><path d="M0 100H280" stroke="var(--rule)"/><path id="dec" fill="none" stroke="var(--ink)" stroke-width="2.5"/><path id="div" fill="none" stroke="var(--bad)" stroke-width="2" stroke-dasharray="6 5"/></svg><p><b>E ＜ V：軸から離れるほうへ曲がる</b><br>振動できません。減衰（黒）か、発散（赤）になります。</p></div></div>
+ <p style="margin-top:16px">水素原子では位置エネルギーが距離だけで決まるため、方程式を φ、θ、r の3本に分けられます。以下、同じ規則を3回使います。</p>
+</section>
+<section id="phi">
+ <h2><span class="key" style="--c:var(--F)">軸のまわり Φ</span>：一周して、つながる波だけが残る</h2>
+ <div class="eq k">\frac{d^2\Phi}{d\varphi^2}=-m^2\,\Phi\quad\Rightarrow\quad \Phi=e^{im\varphi}</div>
+ <p>右辺の係数はどこでも同じです。軸のまわりには特別な場所がないので、波は一定の調子で回り続けます。φ = 2π は φ = 0 と同じ場所なので、値も一致する必要があります。</p>
+ <div class="try"><label for="sm"><span>m を整数からずらす</span><output id="om"></output></label><input type="range" id="sm" min="-4" max="4" step="0.05" style="--c:var(--F)"><p class="verdict" id="vm" aria-live="polite"></p></div>
+ <div class="fig"><h4>Φ の実部（実線）と虚部（破線）</h4><svg id="cF" height="200" tabindex="0" aria-label="Φのグラフ。左右キーで位置を動かす"></svg><canvas class="strip" id="tF" height="22"></canvas><p class="sub cap" id="pF"></p></div>
+ <p><b>3Dとの対応：</b>グラフの下の色帯を、軸のまわりに丸めたものが3Dの色です。<span class="nb">|Φ|²</span> はどこでも 1 なので、濃さは軸のまわりで変わりません。</p>
+</section>
+<section id="theta">
+ <h2><span class="key" style="--c:var(--T)">極から赤道へ Θ</span>：軸の近くには回転の壁がある</h2>
+ <div class="eq k">\frac{1}{\sin\theta}\frac{d}{d\theta}\!\left(\sin\theta\,\frac{d\Theta}{d\theta}\right)=\left[\frac{m^2}{\sin^2\theta}-\ell(\ell+1)\right]\Theta</div>
+ <ul class="why"><li><b>ℓ(ℓ+1) は、角度方向のうねりの予算です</b>角運動量の2乗を ħ² で割った値にあたります。</li>
+ <li><b>m²/sin²θ は、そのうち φ 方向の回転に使われる分です</b>極に近いほど一周が短くなります。同じ |m| 回を短い一周に詰めるため、必要な分が急に増えます。</li>
+ <li><b>予算を超えた場所が壁になります</b>グラフの灰色の範囲です。波は極に向かって sin<sup>|m|</sup>θ で消え、3Dでは軸に沿った穴になります。m = 0 なら壁はなく、極にも濃い部分が残ります。</li></ul>
+ <div class="eq" id="eT"></div>
+ <div class="try"><label for="sl"><span>ℓ を整数からずらす</span><output id="ol"></output></label><input type="range" id="sl" max="4.5" step="0.02" style="--c:var(--T)"><p class="verdict" id="vl" aria-live="polite"></p></div>
+ <div class="fig"><h4>Θ（北極側で有限な解を、南極まで延ばしたもの）</h4><svg id="cT" height="220" tabindex="0" aria-label="Θのグラフ。左右キーで位置を動かす"></svg><canvas class="strip" id="tT" height="22"></canvas><p class="sub cap" id="pT"></p></div>
+ <p><b>3Dとの対応：</b>グラフが 0 を横切る点（節）が、3Dでは濃さ 0 の円錐になります。θ = 90° の節だけは平面です。</p>
+</section>
+<section id="rad">
+ <h2><span class="key" style="--c:var(--R)">中心からの距離 R</span>：内と外の壁にはさまれた波</h2>
+ <p>u = rR と置くと、1次元の方程式と同じ形になります。</p>
+ <div class="eq k">\frac{u''}{u}=\frac{2M}{\hbar^2}\bigl(V_{\rm eff}-E\bigr),\qquad V_{\rm eff}=\underbrace{-\frac{e^2}{4\pi\varepsilon_0 r}}_{\text{引力}}+\underbrace{\frac{\ell(\ell+1)\hbar^2}{2Mr^2}}_{\text{回る運動エネルギー}}</div>
+ <ul class="why"><li><b>内側：回転の壁</b>中心ほど回る運動エネルギーが大きく、波は r<sup>ℓ</sup> で消えます。これが中心の穴です。ℓ = 0 には壁がなく、中心が最も濃くなります。</li>
+ <li><b>中間：振動できる範囲</b>E が V<sub>eff</sub> を上回るところで波打ち、n−ℓ−1 個の節ができます。</li>
+ <li><b>外側：引力から抜け出せない範囲</b>E が足りず、e<sup>−r/na₀</sup> で消えます。雲の外側がぼやけているのは、このためです。</li></ul>
+ <div class="eq" id="eR"></div>
+ <div class="try"><label for="sn"><span>エネルギーをずらす <span class="nb">E = −13.6 eV/ν²</span></span><output id="on"></output></label><input type="range" id="sn" min="0.7" max="5.5" step="0.01" style="--c:var(--R)"><p class="verdict" id="vn" aria-live="polite"></p></div>
+ <div class="fig"><h4>有効ポテンシャル V<sub>eff</sub> と、エネルギー E</h4><svg id="cV" height="170" aria-label="有効ポテンシャルのグラフ"></svg></div>
+ <div class="fig"><h4>そのエネルギーでの u = rR</h4><svg id="cR" height="210" tabindex="0" aria-label="uのグラフ。左右キーで位置を動かす"></svg><canvas class="strip" id="tR" height="22"></canvas><p class="sub cap" id="pR"></p></div>
+ <p><b>3Dとの対応：</b>u の節が、3Dでは濃さ 0 の球面になります。色帯は u² ではなく |R|² です。3Dの明るさは1点あたりの確率密度だからです。u² は、その距離の球面全体で合計した確率を表します。</p>
+</section>
+<section id="make">
+ <h2>掛け合わせると、あの立体になる</h2>
+ <div class="row" id="asm" style="margin-bottom:16px"></div>
+ <p id="asmt" style="min-height:3.6em"></p>
+ <table class="stack"><thead><tr><th>数式の部分</th><th>グラフ</th><th>3DCG</th></tr></thead><tbody id="map"></tbody></table>
+ <h3>予想してから確かめる</h3>
+ <p>n = 5、ℓ = 3、m = 2 では、球の節、円錐の節、色の一巡はそれぞれいくつでしょうか。軸の上に電子は見つかるでしょうか。</p>
+ <details><summary>答えを見る</summary><p>球の節は 5−3−1 = 1、円錐の節は 3−2 = 1（赤道面）、色の一巡は 2 です。m ≠ 0 なので軸の上では密度が 0 です。</p><button id="quiz" style="margin-bottom:12px">この状態を3Dで見る</button></details>
+ <h3>この説明の前提</h3>
+ <ul class="sub"><li>水素原子（クーロン力）、非相対論、スピンなし、原子核は動かないとした場合です。球対称な別の力でも Θ と Φ は同じですが、R とエネルギーは変わります。</li>
+ <li>半端な m、ℓ、ν の曲線は、方程式の解ではあっても、許される状態ではありません。条件を外すと何が壊れるかを見るためのものです。ℓ と ν をずらしている間、3Dは直前の許された状態のままです。</li>
+ <li>教科書の p<sub>x</sub> や d<sub>xy</sub> の「だるま形」は、+m と −m を足し引きした実数の波です。この教材の m が決まった状態とは、軸のまわりの形が違います。</li>
+ <li>「R」を切った表示は、半径方向を一定とした仮の球です。角度の形だけを見るためのもので、実際の状態ではありません。</li></ul>
+</section>
+</main></div>
+<script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+<script>{
+const $=i=>document.getElementById(i),PI=Math.PI,mi=x=>String(x).replace('-','−');
+const tex=(el,s)=>{if(window.katex)katex.render(s,el,{throwOnError:false,strict:false,displayMode:false});else el.textContent=s};
+document.querySelectorAll('.k').forEach(e=>tex(e,'\\displaystyle '+e.textContent));
+
+// ---- 物理: どちらも原点 (北極) で正則な解の級数。量子数が整数なら有限項で止まる ----
+const hyp1=(a,b,x)=>{let t=1,s=1;for(let k=0;k<3000;k++){t*=(a+k)/(b+k)*x/(k+1);s+=t;if(t===0||(k>x&&Math.abs(t)<1e-15*Math.abs(s)))break}return s};
+const hyp2=(a,b,c,z)=>{let t=1,s=1;for(let k=0;k<9000;k++){t*=(a+k)*(b+k)/((c+k)*(k+1))*z;s+=t;if(t===0||(k>10&&Math.abs(t)<1e-13*Math.abs(s)))break}return s};
+const Rf=(r,n,l)=>r**l*Math.exp(-r/n)*hyp1(l+1-n,2*l+2,2*r/n);              // R(r), r は a0 単位
+const Tf=(th,l,m)=>{const a=Math.abs(m);return Math.sin(th)**a*hyp2(a-l,a+l+1,a+1,(1-Math.cos(th))/2)}; // Θ(θ)
+const turn=(n,l)=>{const d=n*n-l*(l+1);return d>0?[n*n-n*Math.sqrt(d),n*n+n*Math.sqrt(d)]:null};       // E=Veff
+const box=(n,l)=>{const t=turn(n,l);return (t?t[1]:n*n)+4*n};
+const lin=(a,b,k)=>Array.from({length:k+1},(_,i)=>a+(b-a)*i/k);
+const amax=(f,a,b,k=600)=>Math.max(...lin(a,b,k).map(x=>Math.abs(f(x))));
+const zeros=(f,a,b)=>{const x=lin(a,b,1501),z=[];for(let i=1;i<x.length;i++){const p=f(x[i-1]),q=f(x[i]);if(p*q<0)z.push(x[i-1]+(x[i]-x[i-1])*p/(p-q))}return z};
+// 整数係数の多項式にそろえる
+const gcd=(a,b)=>b?gcd(b,a%b):Math.abs(a);
+const ints=c=>{for(let D=1;D<=6000;D++)if(c.every(x=>Math.abs(x*D-Math.round(x*D))<1e-7)){const v=c.map(x=>Math.round(x*D)),g=v.reduce(gcd,0);return v.map(x=>x/g)}return c};
+const poly=(c,v)=>{let s='';const N=c.length,up=c[N-1]<0;for(let j=0;j<N;j++){const k=up?j:N-1-j;const a=c[k];if(!a)continue;const b=Math.abs(a);s+=(a<0?'-':s?'+':'')+(b!==1||!k?b:'')+(k?v+(k>1?`^{${k}}`:''):'')}return s};
+const coR=(n,l)=>{const c=[1];for(let k=0;k<n-l-1;k++)c.push(c[k]*(l+1-n+k)/(2*l+2+k)/(k+1));return c};
+const coT=(l,m)=>{const a=Math.abs(m),c=[1];for(let k=0;k<l-a;k++)c.push(c[k]*(a-l+k)*(a+l+1+k)/(a+1+k)/(k+1));return c};
+const cosPoly=(l,m)=>{let o=[0],p=[1];for(const t of coT(l,m)){p.forEach((x,i)=>o[i]=(o[i]||0)+t*x);const q=Array(p.length+1).fill(0);p.forEach((x,i)=>{q[i]+=x/2;q[i+1]-=x/2});p=q}return ints(o.map(x=>Math.abs(x)<1e-9?0:x))};
+const hue=p=>[0,-2,2].map(k=>Math.round(255*(.5+.5*Math.cos(p+k*PI/3))));
+
+// ---- 状態 ----
+const S={n:4,l:2,m:1,tn:4,tl:2,tm:1,R:1,T:1,F:1,C:1,az:-.72,el:.5,pr:.4,pt:1,pf:1,act:''};
+window.wf={Rf,Tf,S,coR,coT,cosPoly,box};
+const setQ=(n,l,m)=>{n=Math.max(1,Math.min(5,n));l=Math.max(0,Math.min(n-1,l));m=Math.max(-l,Math.min(l,m));Object.assign(S,{n,l,m,tn:n,tl:l,tm:m});draw()};
+
+// ---- 3D (WebGL2 レイマーチング) ----
+const cv=$('gl'),gl=cv.getContext('webgl2',{antialias:false,preserveDrawingBuffer:true});let U={},prog;
+const FS=`#version 300 es
+precision highp float;out vec4 o;uniform vec2 S;uniform vec3 X,Y,Z,L;uniform float a[5],b[5],n,B,Rm,Tm,mm,pv;uniform int l,am,fR,fT,fF,cut,pk;
+float amp(vec3 p){float q=length(p),A=1.;
+ if(fR==1){float x=2.*q*B/n,s=0.,w=1.;for(int k=0;k<5;k++){s+=a[k]*w;w*=x;}w=exp(-x/2.);for(int k=0;k<l;k++)w*=x;A=s*w/Rm;}
+ else A=smoothstep(.93,.84,q);
+ if(fT==1){float c=p.z/max(q,1e-5),z=(1.-c)/2.,s=0.,w=1.;for(int k=0;k<5;k++){s+=b[k]*w;w*=z;}w=1.;for(int k=0;k<am;k++)w*=length(p.xy)/max(q,1e-5);A*=s*w/Tm;}
+ return A;}
+float den(vec3 p){if(dot(p,p)>1.||(cut==1&&p.y<0.&&p.x>0.))return 0.;float A=amp(p);return pow(A*A,fR==1?(l==0?.42:.7):.8);}
+void main(){vec2 p=(2.*gl_FragCoord.xy-S)/min(S.x,S.y);vec3 O=-4.*Z,d=normalize(p.x*X+p.y*Y+3.5*Z);
+ float h=dot(O,d),D=h*h-15.,t0=0.,t1=0.;if(D>0.){t0=-h-sqrt(D);t1=-h+sqrt(D);}
+ vec3 col=vec3(0);float T=1.,ta=(d.z*O.z-h)/max(1.-d.z*d.z,1e-4);vec3 q=O+ta*d;
+ float ax=(1.-smoothstep(.004,.010,length(q.xy)))*step(abs(q.z),1.08)*.85;bool done=false;
+ if(D>0.){if(ta<t0){col=vec3(ax);T=1.-ax;done=true;}
+  const int N=120;float ds=(t1-t0)/float(N);vec3 e=vec3(cos(pv),sin(pv),0);float s0=0.;
+  for(int i=0;i<N;i++){float t=t0+(float(i)+.5)*ds;vec3 x=O+t*d;float r=length(x);
+   if(!done&&t>ta){col+=T*ax;T*=1.-ax;done=true;}
+   if(pk>0){float s=pk==1?r-pv:pk==2?acos(x.z/r)-pv:dot(x.xy,vec2(-e.y,e.x));vec3 N3=pk==1?x/r:vec3(-e.y,e.x,0);
+    if(i>0&&s*s0<0.&&(pk<3||dot(x.xy,e.xy)>0.)){float g=pk==2?.2:1.-exp(-.13/max(abs(dot(N3,d)),.05));col+=T*g*vec3(1);T*=1.-g;}s0=s;}
+   float v=den(x);if(v>.002){float sh=.5+.6*exp(-1.6*(den(x+L*.1)+den(x+L*.22)));float A=amp(x),ph=(A<0.?3.14159265:0.)+(fF==1?mm*mod(atan(x.y,x.x)+6.2831853,6.2831853):0.);
+    vec3 c=.5+.5*cos(ph+vec3(0,-2.0943951,2.0943951));c=mix(c,vec3(1),.06)*sh;float g=1.-exp(-(fR==1?(l==0?11.:17.):7.)*v*ds);col+=T*g*c;T*=1.-g;}
+   if(T<.01)break;}}
+ if(!done){col+=T*ax;T*=1.-ax;}
+ o=vec4(col+T*vec3(.043,.043,.063),1);}`;
+if(gl){const sh=(t,s)=>{const x=gl.createShader(t);gl.shaderSource(x,s);gl.compileShader(x);if(!gl.getShaderParameter(x,gl.COMPILE_STATUS))console.error(gl.getShaderInfoLog(x));return x};
+ prog=gl.createProgram();gl.attachShader(prog,sh(gl.VERTEX_SHADER,'#version 300 es\nvoid main(){vec2 p=vec2(gl_VertexID%2*4-1,gl_VertexID/2*4-1);gl_Position=vec4(p,0,1);}'));gl.attachShader(prog,sh(gl.FRAGMENT_SHADER,FS));gl.linkProgram(prog);gl.useProgram(prog);
+ for(let i=0,k=gl.getProgramParameter(prog,gl.ACTIVE_UNIFORMS);i<k;i++){const x=gl.getActiveUniform(prog,i).name;U[x.replace('[0]','')]=gl.getUniformLocation(prog,x)}}
+else $('now').textContent='この環境では WebGL2 が使えないため、3Dは表示できません。';
+const pad=a=>Float32Array.from({length:5},(_,i)=>a[i]||0);
+const draw3=()=>{const {az,el,n,l,m}=S,ca=Math.cos(az),sa=Math.sin(az),ce=Math.cos(el),se=Math.sin(el);
+ const Z=[-ca*ce,-sa*ce,-se],X=[-sa,ca,0],Y=[-ca*se,-sa*se,ce],W=cv.clientWidth,H=cv.clientHeight;if(!W||!H)return;
+ const k=Math.min(devicePixelRatio||1,1.5,Math.sqrt(560000/(W*H)));cv.width=W*k;cv.height=H*k;
+ const mn=Math.min(W,H),y=1.13*ce,dz=4-1.13*se,f=3.5*mn/2;$('zl').style.left=W/2+8+'px';$('zl').style.top=Math.max(30,H/2-f*y/dz-10)+'px';
+ $('scale').textContent=S.R?`枠の半径 ${box(n,l).toFixed(0)} a₀`:'半径方向は一定（仮）';
+ if(!gl)return;const B=box(n,l),cr=coR(n,l),ct=coT(l,m),q=r=>{const x=2*r/n;return x**l*Math.exp(-x/2)*cr.reduce((s,c,i)=>s+c*x**i,0)};
+ gl.viewport(0,0,cv.width,cv.height);gl.uniform2f(U.S,cv.width,cv.height);gl.uniform3fv(U.X,X);gl.uniform3fv(U.Y,Y);gl.uniform3fv(U.Z,Z);
+ gl.uniform3fv(U.L,[0,1,2].map(i=>-.45*X[i]+.7*Y[i]-.55*Z[i]));gl.uniform1fv(U.a,pad(cr));gl.uniform1fv(U.b,pad(ct));
+ gl.uniform1f(U.n,n);gl.uniform1f(U.B,B);gl.uniform1f(U.Rm,amax(q,0,B));gl.uniform1f(U.Tm,amax(t=>Tf(t,l,m),0,PI));gl.uniform1f(U.mm,S.tm);
+ gl.uniform1i(U.l,l);gl.uniform1i(U.am,Math.abs(m));gl.uniform1i(U.fR,S.R);gl.uniform1i(U.fT,S.T);gl.uniform1i(U.fF,S.F);gl.uniform1i(U.cut,S.C);
+ const pk={r:1,t:2,f:3}[S.act]||0;gl.uniform1i(U.pk,pk);gl.uniform1f(U.pv,[0,S.pr,S.pt,S.pf][pk]);gl.drawArrays(gl.TRIANGLES,0,3)};
+let q3=0;const ask=()=>{if(!q3)q3=requestAnimationFrame(()=>{q3=0;draw3()})};
+let drag=null;cv.addEventListener('pointerdown',e=>{drag=[e.clientX,e.clientY];cv.setPointerCapture(e.pointerId)});
+cv.addEventListener('pointermove',e=>{if(!drag)return;S.az-=(e.clientX-drag[0])*.009;S.el=Math.max(-1.5,Math.min(1.5,S.el+(e.clientY-drag[1])*.009));drag=[e.clientX,e.clientY];ask()});
+for(const x of['pointerup','pointercancel'])cv.addEventListener(x,()=>drag=null);
+$('wheel').style.background=`conic-gradient(from 90deg,${lin(0,1,24).map(t=>`rgb(${hue(-t*2*PI)}) ${t*100}%`)})`;
+
+// ---- グラフ ----
+const ML=44,MR=14;
+const chart=(id,o)=>{const s=$(id),W=s.clientWidth,H=+s.getAttribute('height'),t=10,b=H-26,X=x=>ML+(x-o.x[0])/(o.x[1]-o.x[0])*(W-ML-MR),Y=y=>b-(y-o.y[0])/(o.y[1]-o.y[0])*(b-t);
+ const c=y=>Math.max(-3000,Math.min(3000,y));let h=`<clipPath id="k${id}"><rect x="${ML}" y="${t}" width="${W-ML-MR}" height="${b-t}"/></clipPath>`;
+ (o.wall||[]).forEach(([p,q,l])=>{h+=`<rect x="${X(p)}" y="${t}" width="${Math.max(0,X(q)-X(p))}" height="${b-t}" fill="var(--wall)"/>`;if(l&&X(q)-X(p)>13*l.length+6)h+=`<text x="${(X(p)+X(q))/2}" y="${t+16}" text-anchor="middle">${l}</text>`});
+ o.xt.forEach(([v,l])=>h+=`<path d="M${X(v)} ${b}v5" stroke="var(--sub)"/><text x="${X(v)}" y="${b+20}" text-anchor="${X(v)>W-32?'end':'middle'}">${l}</text>`);
+ (o.yt||[[0,'0']]).forEach(([v,l])=>h+=`<path d="M${ML} ${Y(v)}H${W-MR}" stroke="var(--rule)"/><text x="${ML-6}" y="${Y(v)+4}" text-anchor="end">${l}</text>`);
+ o.lines.forEach(n=>h+=`<path clip-path="url(#k${id})" fill="none" stroke="${n.c}" stroke-width="${n.w||2.5}" ${n.d?`stroke-dasharray="${n.d}"`:''} d="${n.p.map(([x,y],i)=>(i?'L':'M')+X(x).toFixed(1)+' '+c(Y(y)).toFixed(1)).join('')}"/>`);
+ (o.dots||[]).forEach(([x,y,l])=>h+=`<circle cx="${X(x)}" cy="${Y(y)}" r="5" fill="var(--bg)" stroke="var(--ink)" stroke-width="2"/>${l?`<text x="${X(x)}" y="${Y(y)-11}" text-anchor="middle">${l}</text>`:''}`);
+ (o.text||[]).forEach(([x,y,l,a,col])=>h+=`<text x="${X(x)}" y="${Y(y)}" text-anchor="${a||'start'}" ${col?`style="fill:${col};font-weight:700"`:''}>${l}</text>`);
+ if(o.probe!=null)h+=`<path d="M${X(o.probe)} ${t}V${b}" stroke="var(--ink)" stroke-width="1.5"/>`;
+ s.innerHTML=h;s._x=[o.x,W]};
+const strip=(id,f)=>{const c=$(id),W=c.parentNode.clientWidth-ML-MR;c.style.marginLeft=ML+'px';c.style.width=W+'px';c.width=W;const g=c.getContext('2d');for(let i=0;i<W;i++){g.fillStyle=f((i+.5)/W);g.fillRect(i,0,1,22)}};
+const tone=(v,g)=>{const a=Math.min(1,Math.abs(v))**g,h=hue(v<0?PI:0);return `rgb(${h.map((x,i)=>11+(x-11)*a)})`};
+const verdict=(id,ok,t)=>{$(id).textContent=(ok?'○ ':'× ')+t;$(id).classList.toggle('ng',!ok)};
+const isI=x=>Number.isInteger(x);
+
+const drawF=()=>{const m=S.tm,x=lin(0,2*PI,400),re=Math.cos(2*PI*m),im=Math.sin(2*PI*m),ok=isI(m);
+ chart('cF',{x:[0,2*PI],y:[-1.35,1.35],xt:[[0,'0'],[PI/2,'π/2'],[PI,'π'],[1.5*PI,'3π/2'],[2*PI,'2π']],yt:[[1,'1'],[0,'0'],[-1,'−1']],lines:[{p:x.map(t=>[t,Math.sin(m*t)]),c:'var(--F)',d:'6 5',w:2},{p:x.map(t=>[t,Math.cos(m*t)]),c:'var(--F)'},
+  ...(ok?[]:[{p:[[2*PI-.03,re],[2*PI-.03,1]],c:'var(--bad)',w:5}])],dots:[[0,1],[2*PI,re]],text:ok?[]:[[2*PI-.14,1.17,'実部のずれ','end','var(--bad)']],probe:S.act==='f'?S.pf:null});
+ strip('tF',t=>`rgb(${hue(m*2*PI*t)})`);
+ verdict('vm',ok,ok?(m?`一周で値が元に戻ります。色は${m>0?'左':'右'}回りに ${Math.abs(m)} 回めぐり、Lz = ${m<0?'−':''}${Math.abs(m)>1?Math.abs(m):''}ħ です。`:'どこでも同じ値です。巻きつきはなく、Lz = 0 です。'):'一周しても値が戻らず、φ = 0 に段差ができます。3Dでも色が途切れます。');
+ $('om').textContent='m = '+mi(+m.toFixed(2));$('sm').value=m;
+ $('pF').textContent=`φ = ${(S.pf*180/PI).toFixed(0)}° の位相は ${mi((m*S.pf/PI).toFixed(2))}π です。3Dでは軸から出る半平面にあたります。`};
+const drawT=()=>{const l=S.tl,m=S.m,a=Math.abs(m),ok=isI(l),f=t=>Tf(t,l,m),M=amax(f,.002,ok?PI:PI*.62,200),x=lin(.002,PI-(ok?.002:.03),260),g=t=>f(t)/M;
+ const w=a&&l>0&&a*a<l*(l+1)?Math.asin(a/Math.sqrt(l*(l+1))):0,z=ok?zeros(f,.003,PI-.003):[];
+ chart('cT',{x:[0,PI],y:[-1.35,1.35],xt:[[0,'0° 北極'],[PI/2,'90° 赤道'],[PI,'180° 南極']],wall:w?[[0,w,'壁'],[PI-w,PI,'壁']]:[],lines:[{p:x.map(t=>[t,g(t)]),c:'var(--T)'}],dots:z.map(t=>[t,0,'節']),text:ok?[]:[[PI*.8,g(PI-.03)>0?1.1:-1.2,'発散','end','var(--bad)']],probe:S.act==='t'?S.pt:null});
+ strip('tT',t=>tone(g(.002+t*(PI-.032)),1.6));
+ verdict('vl',ok,ok?`両極で有限です。節は ℓ−|m| = ${l-a} 個、壁は${w?`両極から約 ${(w*180/PI).toFixed(0)}° まで`:'なし'}です。`:'北極で有限になるよう始めると、南極で無限大になります。両端で有限な解は、ℓ が |m| 以上の整数のときだけです。');
+ $('ol').textContent='ℓ = '+(+l.toFixed(2));$('sl').min=a;$('sl').value=l;
+ $('pT').textContent=`θ = ${(S.pt*180/PI).toFixed(0)}° で Θ = ${mi(g(S.pt).toFixed(2))}（最大を 1 とした値）。3Dでは円錐の面にあたります。`};
+const drawR=()=>{const n=S.tn,l=S.l,B=box(n,l),ok=isI(n)&&n>l,tp=turn(n,l),u=r=>r*Rf(r,n,l),M=amax(u,0,tp?tp[1]:n*n),R0=amax(r=>Rf(r,n,l),0,tp?tp[1]:n*n),g=r=>u(r)/M,x=lin(1e-4,B,420),z=ok?zeros(u,B*1e-3,B*.98):[];
+ const E=-.5/n/n,V=r=>l*(l+1)/2/r/r-1/r,y0=l?Math.min(-.5/(l*(l+1)),E)*1.25:E*6,y1=-y0*.45,st=[1,2,5,10,20].find(s=>B/s<=6)||20,xt=lin(0,Math.floor(B/st),Math.floor(B/st)).map(k=>[k*st,k*st+(k*st&&k===Math.floor(B/st)?' a₀':'')]);
+ const wall=tp?[[0,tp[0],'壁'],[tp[1],B,'E が不足']].filter(w=>w[1]-w[0]>1e-6):[[0,B,'全域で E が不足']];
+ chart('cV',{x:[0,B],y:[y0,y1],xt,wall,yt:[[0,'0']],lines:[{p:[[0,E],[B,E]],c:'var(--ink)',d:'6 5',w:1.5},{p:x.slice(1).map(r=>[r,V(r)]),c:'var(--R)'}],text:[[B*.99,E-(y1-y0)*.11,`E = ${mi((-13.606/n/n).toFixed(2))} eV`,'end']]});
+ chart('cR',{x:[0,B],y:[-1.35,1.35],xt,wall,lines:[{p:x.map(r=>[r,g(r)]),c:'var(--R)'}],dots:z.map(r=>[r,0,'節']),text:ok?[]:[[B*.97,g(B)>0?1.1:-1.2,'発散','end','var(--bad)']],probe:S.act==='r'?S.pr*B:null});
+ strip('tR',t=>tone(Rf(t*B,n,l)/R0,1));
+ verdict('vn',ok,ok?`外側で 0 に落ち着きます。節は n−ℓ−1 = ${n-l-1} 個、ν = n = ${n} の許されたエネルギーです。`:isI(n)?`ν = ${n} でも発散します。ℓ = ${l} のうねりには ν ≧ ${l+1} が必要です。`:'外側で無限大になります。確率の合計を 1 にできないため、許されません。整数の ν に合わせると、ちょうど 0 に落ち着きます。');
+ $('on').textContent='ν = '+(+n.toFixed(2));$('sn').value=n;
+ $('pR').textContent=`r = ${(S.pr*B).toFixed(1)} a₀ で u = ${mi(g(S.pr*B).toFixed(2))}（振動範囲の最大を 1 とした値）。3Dでは球面にあたります。`};
+
+// ---- 式・うねりの配分・対応表 ----
+const words=()=>{const {n,l,m}=S,a=Math.abs(m),rn=n-l-1,tn=l-a,pR=poly(ints(coR(n,l)),'\\rho'),pT=poly(cosPoly(l,m),'\\cos'),pt=poly(cosPoly(l,m),'c').replace(/c\^\{(\d)\}/g,'\\cos^{$1}\\theta').replace(/c(?!o)/g,'\\cos\\theta');
+ const pw=(v,k)=>k>1?`${v}^{${k}}`:v,ub=(s,t)=>`\\underbrace{${s}}_{\\text{${t}}}`,br=s=>/[+-]/.test(s.slice(1))?`(${s})`:s;
+ const r=[l?[pw('\\rho',l),'中心の穴']:0,rn?[br(pR),`球の節 ${rn}`]:0,['e^{-\\rho/2}','外側の減衰']].filter(Boolean),t=[a?[(a>1?`\\sin^{${a}}`:'\\sin')+'\\theta','軸の穴']:0,tn?[br(pt),`円錐の節 ${tn}`]:0].filter(Boolean);
+ const e=m?`e^{${m<0?'-':''}${a>1?a:''}i\\varphi}`:'1';
+ tex($('full'),`\\displaystyle \\psi_{${n},${l},${m}}\\propto `+[...r,...t].map(x=>x[0]).join('\\,')+(m?'\\,'+e:'')+`\\qquad \\rho=\\frac{2r}{${n>1?n:''}a_0}`);
+ tex($('eR'),`\\displaystyle R_{${n}${l}}\\propto `+r.map(x=>ub(...x)).join('\\;')+`\\qquad \\rho=\\frac{2r}{${n>1?n:''}a_0}`);
+ tex($('eT'),`\\displaystyle \\Theta_{${l},${m}}\\propto `+(t.length?t.map(x=>ub(...x)).join('\\;'):'1\\quad\\text{（どの方向も同じ）}'));
+ $('bt').textContent=`うねりの総数 n−1 = ${n-1}${n>1?'　配り方':'（うねりなし）'}`;
+ $('bar').innerHTML=[[rn,'R','球の節'],[tn,'T','円錐の節'],[a,'F','色の一巡']].map(([k,c,w])=>`<i style="--c:var(--${c})">${w}</i>`.repeat(k)).join('');
+ const rows=[[l?`\\rho^{${l}}`:'\\rho^{0}=1',l?'u が原点付近で寝ている':'R は中心で最大',l?'中心に穴があく':'中心が最も濃い'],[rn?br(pR):'\\text{多項式なし}',`u が 0 を ${rn} 回横切る`,`濃さ 0 の球面が ${rn} 枚`],['e^{-\\rho/2}','外側の壁の中で減衰する','雲の縁がぼやける'],[a?t[0][0]:'\\sin^{0}\\theta=1',a?'Θ が両極で 0':'Θ が両極で 0 にならない',a?'軸に沿って穴があく':'軸の上にも濃い部分がある'],[tn?t[t.length-1][0]:'\\text{多項式なし}',`Θ が 0 を ${tn} 回横切る`,`濃さ 0 の円錐・平面が ${tn} 枚`],[e,m?`一周で ${a} 周期`:'一定',m?`色が ${a} 回めぐる`:'色は軸のまわりで変わらない']];
+ $('map').innerHTML=rows.map((x,i)=>`<tr><td id="mt${i}"></td><td>${x[1]}</td><td>${x[2]}</td></tr>`).join('');rows.forEach((x,i)=>tex($('mt'+i),x[0]))};
+
+// ---- 操作 ----
+let cur='top';const focus=id=>{if(cur!==id){cur=id;[S.R,S.T,S.F,S.C]=PRE[id]}};
+$('steps').innerHTML=['n','l','m'].map(k=>`<div class="step"><button id="${k}d" aria-label="${k}を減らす">−</button><output id="${k}o"></output><button id="${k}u" aria-label="${k}を増やす">+</button></div>`).join('');
+for(const k of['n','l','m'])for(const [s,d]of[['d',-1],['u',1]])$(k+s).onclick=()=>setQ(S.n+(k==='n')*d,S.l+(k==='l')*d,S.m+(k==='m')*d);
+const ASM=[['R だけ',1,0,0,'距離だけで決まるので、どの方向も同じ球の層です。断面で中を見せています。'],['R × Θ',1,1,0,'方向によって濃さが変わり、軸や円錐の節の部分がくり抜かれます。色はまだ正（赤）と負（水色）だけです。'],['R × Θ × Φ',1,1,1,'濃さはそのままで、軸のまわりに位相が巻きつきます。これが完成した波動関数です。']];
+$('asm').innerHTML=ASM.map((x,i)=>`<button id="as${i}">${x[0]}</button>`).join('');
+ASM.forEach((x,i)=>$('as'+i).onclick=()=>{Object.assign(S,{R:x[1],T:x[2],F:x[3],C:1,act:''});draw()});
+for(const k of['R','T','F','C'])$('b'+k).onclick=()=>{S[k]=S[k]?0:1;draw()};
+$('quiz').onclick=()=>{Object.assign(S,{R:1,T:1,F:1,C:1,act:''});setQ(5,3,2)};
+$('sm').oninput=e=>{const v=+e.target.value;focus('phi');S.act='f';if(isI(v)){const l=Math.max(S.l,Math.abs(v));setQ(Math.max(S.n,l+1),l,v)}else{S.tm=v;S.F=1;draw()}};
+$('sl').oninput=e=>{const v=+e.target.value;focus('theta');S.act='t';if(isI(v))setQ(Math.max(S.n,v+1),v,S.m);else{S.tl=v;draw()}};
+$('sn').oninput=e=>{const v=+e.target.value;focus('rad');S.act='r';if(isI(v)&&v>S.l)setQ(v,S.l,S.m);else{S.tn=v;draw()}};
+for(const [id,k,a,lo,hi]of[['cF','pf','f',0,2*PI],['cT','pt','t',.01,PI-.01],['cR','pr','r',.004,1]]){const s=$(id),set=v=>{S[k]=Math.max(lo,Math.min(hi,v));focus({f:'phi',t:'theta',r:'rad'}[a]);S.act=a;draw()};
+ for(const x of['pointermove','pointerdown'])s.addEventListener(x,e=>set((e.clientX-s.getBoundingClientRect().left-ML)/(s.clientWidth-ML-MR)*(a==='t'?PI:hi)));
+ s.addEventListener('keydown',e=>{const d={ArrowLeft:-1,ArrowRight:1}[e.key];if(d){e.preventDefault();set(S[k]+d*hi/60)}})}
+const plots=()=>{drawF();drawT();drawR()};
+let qd=0;const draw=()=>{if(!qd)qd=requestAnimationFrame(()=>{qd=0;const {n,l,m}=S;
+ $('no').textContent='n='+n;$('lo').textContent='ℓ='+l;$('mo').textContent='m='+mi(m);$('nd').disabled=n<2;$('nu').disabled=n>4;$('ld').disabled=l<1;$('lu').disabled=l>=n-1;$('md').disabled=m<=-l;$('mu').disabled=m>=l;
+ for(const k of['R','T','F','C'])$('b'+k).setAttribute('aria-pressed',!!S[k]);
+ const on=[S.R&&'R',S.T&&'Θ',S.F&&'Φ'].filter(Boolean);if(gl)$('now').textContent=on.length===3?'完成した ψ':on.length?on.join(' × ')+' だけ':'一様な球';
+ ASM.forEach((x,i)=>{const h=S.R===x[1]&&S.T===x[2]&&S.F===x[3];$('as'+i).setAttribute('aria-pressed',h);if(h)$('asmt').textContent=x[4]});
+ words();plots();ask()})};
+const PRE={top:[1,1,1,1,''],phi:[0,0,1,0,'f'],theta:[0,1,0,0,'t'],rad:[1,0,0,1,'r'],make:[1,1,1,1,'']};
+const io=new IntersectionObserver(es=>{for(const e of es)if(e.isIntersecting&&e.target.id!==cur){const id=e.target.id,p=PRE[id];cur=id;if(p){[S.R,S.T,S.F,S.C,S.act]=p;S.tn=S.n;S.tl=S.l;S.tm=S.m;draw()}}},{rootMargin:innerWidth<900?'-62% 0px -37% 0px':'-30% 0px -69% 0px'});
+document.querySelectorAll('main section').forEach(s=>io.observe(s));
+const P=f=>lin(0,280,140).map((x,i)=>(i?'L':'M')+x+' '+f(x).toFixed(1)).join('');
+$('osc').setAttribute('d',P(x=>60-44*Math.sin(x/280*5*PI)));$('dec').setAttribute('d',P(x=>100-60*Math.exp(-x/60)));$('div').setAttribute('d',P(x=>100-60*Math.exp(-x/60)-.9*(Math.exp(x/62)-1)));
+const ro=new ResizeObserver(draw);ro.observe($('cF'));ro.observe(cv);
+const hot=window.claude?.hot;hot?.snapshot?.(()=>({...S}));if(hot?.ready)hot.ready(d=>{Object.assign(S,d||{});draw()});
+draw();
+}</script></body></html>
