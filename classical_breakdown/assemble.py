@@ -17,6 +17,7 @@ with wave.open(str(B/"narration.wav"), "wb") as w: w.setparams((1, 2, SR, 0, "NO
 (B/"list.txt").write_text("".join(f"file '{p}'\n" for p in sorted((B/"chunks").glob("*.mp4"))))
 f = lambda t: f"{int(t//3600):02}:{int(t%3600//60):02}:{int(t%60):02},{int(t%1*1000):03}"
 (H/"classical_breakdown.srt").write_text("\n".join(f"{i+1}\n{f(t)} --> {f(t+DUR[k])}\n{SUBS[k]}\n" for i, (k, t) in enumerate(T.items())))
-subprocess.check_call(["ffmpeg", "-y", "-v", "error", "-f", "concat", "-safe", "0", "-i", str(B/"list.txt"), "-i", str(B/"narration.wav"), "-c:v", "copy",
+subprocess.check_call(["ffmpeg", "-y", "-v", "error", "-f", "concat", "-safe", "0", "-i", str(B/"list.txt"), "-i", str(B/"narration.wav"), "-c:v", "libx264", "-preset", "fast", "-crf", "24", "-maxrate", "6M", "-bufsize", "12M", "-pix_fmt", "yuv420p",   # GitHub の上限 100 MB に収める
+                      
                        "-af", "loudnorm=I=-16:TP=-2:LRA=11,aresample=48000", "-c:a", "aac", "-b:a", "128k", "-movflags", "+faststart", str(H/"classical_breakdown.mp4")])
 print(END, {k: round(v, 1) for k, v in T.items()})
